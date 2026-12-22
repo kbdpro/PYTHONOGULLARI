@@ -57,6 +57,7 @@ if st.button("Calculate"):
             unlock("Universe Destroyer")
             st.error("ZERO DIVISION CANON EVENT. The universe just collapsed")
             st.stop()
+        result = number1 / number2
 
     if random.random() < 0.20 * mult:
         erased = random.randint(1, 50)
