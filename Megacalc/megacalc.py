@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import streamlit as st
@@ -21,6 +22,7 @@ def unlock(name):
         st.toast(f"🏆 Achievement Unlocked: {name}!")
 
 chaos = st.slider("Chaos Intensity (%)", 0, 100, 50)
+tab1, tab2 = st.tabs(["Basic Chaos", "Chaos Graph"])
 mult = chaos / 50
 
 if chaos == 0:
@@ -89,8 +91,38 @@ if st.button("Calculate"):
         st.audio(jackpot, autoplay=True)
     st.success(f"Result: {result}")
 
-    with st.sidebar:
-        st.header("🏆 Achievements")
-        st.write(f"Unlocked: **{len(st.session_state.achievements)} / 7**")
-        for ach in sorted(st.session_state.achievements):
-            st.success(f"🏅 {ach}")
+with st.sidebar:
+    st.header("🏆 Achievements")
+    st.write(f"Unlocked: **{len(st.session_state.achievements)} / 7**")
+    for ach in sorted(st.session_state.achievements):
+        st.success(f"🏅 {ach}")
+
+with tab2:
+    st.subheader("Chaos Graph Plotter")
+    func = st.selectbox("Choose a function", ["y = x²", "y = x³", "y = sin(x)", "y = 2x + 1"])
+    points = st.slider("Number of points", 10, 100, 40)
+
+    if st.button("Draw Graph"):
+        xs = range(-points // 2, points // 2)
+        ys = []
+
+        earthqueke = random.random() < 0.35 * mult
+        if earthqueke:
+            unlock("Earthqueke Survivor")
+            st.error("EARTHQUEKE EVENT! The graph is shaking")
+
+        for x in xs:
+            if func == "y = x²":
+                y = x ** 2
+            elif func == "y = x³":
+                y = x ** 3
+            elif func == "y = sin(x)":
+                y = math.sin(x / 3) * 10
+            else:
+                y = 2 * x + 1
+
+            if earthqueke:
+                y += random.uniform(-25, 25)
+            ys.append(y)
+
+        st.line_chart(ys)
