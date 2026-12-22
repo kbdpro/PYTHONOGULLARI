@@ -1,5 +1,10 @@
+import os
+from playsound import playsound
 import random
 import streamlit as st
+
+folder = os.path.dirname(os.path.abspath(__file__))
+sound_path = os.path.join(folder, 'gaster-vanish.mp3')
 
 st.title("MegaCalc")
 
@@ -29,5 +34,11 @@ if st.button("calculate"):
         erased = random.randint(1, 50)
         result -= erased
         st.warning(f"CHAOS EVENT {erased} of your result was erased from the universe")
+
+    if random.randint (1, 5) == 1:
+        died = random.randint(1, 10)
+        result -= died
+        st.warning(f"{died} of your result died🕊️🕊️")
+        playsound(sound_path)  
 
     st.success(f"Result: {result}")
