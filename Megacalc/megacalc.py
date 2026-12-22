@@ -10,6 +10,24 @@ jackpot = os.path.join(folder, 'jackpot.mp3')
 st.title("MegaCalc")
 st.markdown("<style>.stAudio { display: none; }</style>", unsafe_allow_html=True)
 
+if "achievements" not in st.session_state:
+    st.session_state.achievements = set()
+if "calc_count" not in st.session_state:
+    st.session_state.calc_count = 0
+
+def unlock(name):
+    if name not in st.session_state.achievements:
+        st.session_state.achievements.add(name)
+        st.toast(f"🏆 Achievement Unlocked: {name}!")
+
+chaos = st.slider("Chaos Intensity (%)", 0, 100, 50)
+mult = chaos / 50
+
+if chaos == 0:
+    st.info("Boring. No chaos events")
+elif chaos == 100:
+    st.error("Double chaos chance!")
+
 opr = st.selectbox("Select The Operation", [
 "Addition (+)",
 "Subtraction (-)",
@@ -19,7 +37,13 @@ opr = st.selectbox("Select The Operation", [
 number1 = st.number_input("Enter First Number", value=0)
 number2 = st.number_input("Enter Second Number", value=0)
 
-if st.button("calculate"):
+if st.button("Calculate"):
+    st.session_state.calc_count += 1
+    if st.session_state.calc_count >= 10:
+        unlock("Chaos Addict")
+    if chaos == 100:
+        unlock("No Mercy Legend")
+    
     if opr == "Addition (+)":
         result = number1 + number2
     elif opr == "Subtraction (-)":
@@ -28,35 +52,45 @@ if st.button("calculate"):
         result = number1 * number2
     else:
         if number2 == 0:
-            st.error("ZERO DIVISION CANON EVENT. the universe just collapsed")
+            unlock("Universe Destroyer")
+            st.error("ZERO DIVISION CANON EVENT. The universe just collapsed")
             st.stop()
-        result = number1 / number2
 
-    if random.random() < 0.20:
+    if random.random() < 0.20 * mult:
         erased = random.randint(1, 50)
         result -= erased
         st.warning(f"CHAOS EVENT {erased} of your result was erased from the universe")
 
-    if random.random() < 0.35:
+    if random.random() < 0.35 * mult:
+        unlock("Grim Reaper")
         died = random.randint(1, 10)
         result -= died
         st.warning(f"{died} of your result died🕊️🕊️")
         st.audio(die, autoplay=True)
 
-    if random.random() < 0.15:
+    if random.random() < 0.15 * mult:
+        unlock("Tax Victim")
         tax = result * 0.20
         result -= tax
         st.warning("TAX COLLECTOR. The math government took 20%" + "of your result")
 
-    if random.random() < 0.05:
+    if random.random() < 0.05 * mult:
+        unlock("Void Survivor")
         result = 0
         st.snow()
         st.warning("everything was sucked into the void")
         st.audio(blackhole, autoplay=True)
 
-    if random.random() < 0.10:
+    if random.random() < 0.10 * mult:
+        unlock("JAACKPOOOOOOT!!!!!")
         result *= 999
         st.balloons()
         st.warning("JACKPOOOOT!!! YOUR RESULT JUST GOT 999x BIGGER!")
         st.audio(jackpot, autoplay=True)
     st.success(f"Result: {result}")
+
+    with st.sidebar:
+        st.header("🏆 Achievements")
+        st.write(f"Unlocked: **{len(st.session_state.achievements)} / 7**")
+        for ach in sorted(st.session_state.achievements):
+            st.success(f"🏅 {ach}")
