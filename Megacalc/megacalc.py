@@ -7,6 +7,7 @@ folder = os.path.dirname(os.path.abspath(__file__))
 die = os.path.join(folder, 'gaster-vanish.mp3')
 blackhole = os.path.join(folder, 'bell.mp3')
 jackpot = os.path.join(folder, 'jackpot.mp3')
+secret = os.path.join(folder, 'zelda-secret.mp3')
 
 st.title("MegaCalc")
 st.markdown("<style>.stAudio { display: none; }</style>", unsafe_allow_html=True)
@@ -117,6 +118,21 @@ if st.button("Calculate"):
         result = 404
         st.warning("Your Result is missing (Error 404)")
 
+    if random.random() < 0.001 * mult:
+        unlock("SECRET: Error 000")
+        result = 000
+        st.warning("0023235w823awwdd9a4xw2384xwxwwaawx")
+
+    if random.random() < 0.01 * mult:
+        unlock("What?")
+        result = 1
+        st.warning("I Think There Is A Problem?")
+
+    if random.random() < 0.00000000001 * mult:
+        unlock("")
+        result = ("November 26")
+        st.warning("YOOO!!! WHAT A BIG SURPRISE, YOU CELEBRATED MY BIRTHDAY!!!")
+        
 with st.sidebar:
     st.header("🏆 Achievements")
     st.write(f"Unlocked: **{len(st.session_state.achievements)} / 7**")
@@ -136,7 +152,7 @@ with tab2:
         if earthqueke:
             unlock("Earthqueke Survivor")
             st.error("EARTHQUEKE EVENT! The graph is shaking")
-            
+
         for x in xs:
             if func == "y = x²":
                 y = x ** 2
