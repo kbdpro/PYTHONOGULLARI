@@ -92,6 +92,31 @@ if st.button("Calculate"):
         st.audio(jackpot, autoplay=True)
     st.success(f"Result: {result}")
 
+    if random.random() < 0.10 * mult:
+        unlock("Cloned")
+        result = int(str(abs(int(result))) * 2)
+        st.warning("Your Number Just cloned itself.")
+
+    if random.random() < 0.08 * mult:
+        unlock("Rejected By Math")
+        st.error("I'm too tired to calculate this. Do it yourself")
+        st.stop()
+
+    if random.random() < 0.10 * mult:
+        unlock("Broke")
+        result = round(result / 100, 4)
+        st.warning("📉Market Crash. Your result lost 99%" + "of its value!")
+
+    if random.random() < 0.12 * mult:
+        unlock("Uno Reverse")
+        result = -result
+        st.warning("Your result flipped to the opposide side")
+
+    if random.random() < 0.08 * mult:
+        unlock("Abducted")
+        result = 404
+        st.warning("Your Result is missing (Error 404)")
+
 with st.sidebar:
     st.header("🏆 Achievements")
     st.write(f"Unlocked: **{len(st.session_state.achievements)} / 7**")
@@ -111,7 +136,7 @@ with tab2:
         if earthqueke:
             unlock("Earthqueke Survivor")
             st.error("EARTHQUEKE EVENT! The graph is shaking")
-
+            
         for x in xs:
             if func == "y = x²":
                 y = x ** 2
