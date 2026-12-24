@@ -30,3 +30,7 @@ cd PYTHONOGULLARI/Megacalc
 pip install streamlit
 streamlit run megacalc.py
 ```
+
+AI Usage
+
+I wrote the code myself. AI was only used for debugging errors and learning how to deploy on Hack Club Nest.
