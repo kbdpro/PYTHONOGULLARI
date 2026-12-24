@@ -3,6 +3,8 @@ import os
 import random
 import streamlit as st
 
+st.set_page_config(page_title="MegaCalc", layout="centered")
+
 folder = os.path.dirname(os.path.abspath(__file__))
 die = os.path.join(folder, 'gaster-vanish.mp3')
 blackhole = os.path.join(folder, 'bell.mp3')
@@ -65,6 +67,11 @@ if st.button("Calculate"):
             st.error("ZERO DIVISION CANON EVENT. The universe just collapsed")
             st.stop()
         result = number1 / number2
+
+    @st.cache_data
+    def load_sound(path):
+        with open(path, "rb") as f:
+            return f.read()
 
     if random.random() < 0.20 * mult:
         erased = random.randint(1, 50)
