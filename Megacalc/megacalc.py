@@ -17,6 +17,7 @@ def load_saves():
 def save_player(username, pw_hash, achievements, calc_count):
     data = load_saves()
     data[username] = {
+        "password": pw_hash,
         "achievements": list(achievements),
         "calc_count": calc_count
     }
@@ -44,13 +45,13 @@ if username != "guest" and password:
     if username in all_saves:
         if all_saves[username].get("password") == hash_pw(password):
             logged_in = True
-            st.sidebar.succes(f"Logged in as {username}")
+            st.sidebar.success(f"Logged in as {username}")
         else:
             st.sidebar.error("Wrong Password!")
     else:
         logged_in = True
         save_player(username, hash_pw(password), set(), 0)
-        st.sidebar.succes("Account Created!")
+        st.sidebar.success("Account Created!")
 
 if "current_user" not in st.session_state or st.session_state.current_user != username:
     st.session_state.current_user = username
@@ -73,7 +74,8 @@ def unlock(name):
     if name not in st.session_state.achievements:
         st.session_state.achievements.add(name)
         st.toast(f"🏆 Achievement Unlocked: {name}!")
-        save_player(username, st.session_state.achievements, st.session_state.calc_count)
+        if logged_in:
+            save_player(username, hash_pw(password), st.session_state.achievements, st.session_state.calc_count)
 
 chaos = st.slider("Chaos Intensity (%)", 0, 100, 50)
 tab1, tab2 = st.tabs(["Basic Chaos", "Chaos Graph"])
