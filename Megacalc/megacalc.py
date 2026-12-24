@@ -12,6 +12,12 @@ secret = os.path.join(folder, 'zelda-secret.mp3')
 st.title("MegaCalc")
 st.markdown("<style>.stAudio { display: none; }</style>", unsafe_allow_html=True)
 
+sound_on = st.sidebar.toggle("Sound Effects", value=True)
+
+def play_sfx(file):
+    if sound_on:
+        st.audio(file, autoplay=True)
+
 if "achievements" not in st.session_state:
     st.session_state.achievements = set()
 if "calc_count" not in st.session_state:
@@ -70,7 +76,7 @@ if st.button("Calculate"):
         died = random.randint(1, 10)
         result -= died
         st.warning(f"{died} of your result died🕊️🕊️")
-        st.audio(die, autoplay=True)
+        play_sfx(die, autoplay=True)
 
     if random.random() < 0.15 * mult:
         unlock("Tax Victim")
@@ -83,14 +89,14 @@ if st.button("Calculate"):
         result = 0
         st.snow()
         st.warning("everything was sucked into the void")
-        st.audio(blackhole, autoplay=True)
+        play_sfx(blackhole, autoplay=True)
 
     if random.random() < 0.10 * mult:
         unlock("JAACKPOOOOOOT!!!!!")
         result *= 999
         st.balloons()
         st.warning("JACKPOOOOT!!! YOUR RESULT JUST GOT 999x BIGGER!")
-        st.audio(jackpot, autoplay=True)
+        play_sfx(jackpot, autoplay=True)
     st.success(f"Result: {result}")
 
     if random.random() < 0.10 * mult:
