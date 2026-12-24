@@ -1,11 +1,32 @@
+import hashlib
+import json
 import math
 import os
 import random
 import streamlit as st
 
+def hash_pw(pw):
+    return hashlib.sha256(pw.encode()).hexdigest()
+
+def load_saves():
+    if os.path.exists(SAVE_FILE):
+        with open(SAVE_FILE, "r") as f:
+            return json.load(f)
+    return{}
+
+def save_player(username, pw_hash, achievements, calc_count):
+    data = load_saves()
+    data[username] = {
+        "achievements": list(achievements),
+        "calc_count": calc_count
+    }
+    with open(SAVE_FILE, "w") as f:
+        json.dump(data, f, indent=2)
+
 st.set_page_config(page_title="MegaCalc", layout="centered")
 
 folder = os.path.dirname(os.path.abspath(__file__))
+SAVE_FILE = os.path.join(folder, "saves.json")
 die = os.path.join(folder, 'gaster-vanish.mp3')
 blackhole = os.path.join(folder, 'bell.mp3')
 jackpot = os.path.join(folder, 'jackpot.mp3')
@@ -13,6 +34,29 @@ secret = os.path.join(folder, 'zelda-secret.mp3')
 
 st.title("MegaCalc")
 st.markdown("<style>.stAudio { display: none; }</style>", unsafe_allow_html=True)
+
+username = st.sidebar.text_input("Player Name", value="guest").strip().lower() or "guest"
+password = st.sidebar.text_input("Password", type="password")
+all_saves = load_saves()
+
+logged_in = False
+if username != "guest" and password:
+    if username in all_saves:
+        if all_saves[username].get("password") == hash_pw(password):
+            logged_in = True
+            st.sidebar.succes(f"Logged in as {username}")
+        else:
+            st.sidebar.error("Wrong Password!")
+    else:
+        logged_in = True
+        save_player(username, hash_pw(password), set(), 0)
+        st.sidebar.succes("Account Created!")
+
+if "current_user" not in st.session_state or st.session_state.current_user != username:
+    st.session_state.current_user = username
+    user_data = all_saves.get(username, {"achievements": [], "calc_count": 0})
+    st.session_state.achievements = set(user_data["achievements"])
+    st.session_state.calc_count = user_data["calc_count"]
 
 sound_on = st.sidebar.toggle("Sound Effects", value=True)
 
@@ -29,6 +73,7 @@ def unlock(name):
     if name not in st.session_state.achievements:
         st.session_state.achievements.add(name)
         st.toast(f"🏆 Achievement Unlocked: {name}!")
+        save_player(username, st.session_state.achievements, st.session_state.calc_count)
 
 chaos = st.slider("Chaos Intensity (%)", 0, 100, 50)
 tab1, tab2 = st.tabs(["Basic Chaos", "Chaos Graph"])
@@ -83,7 +128,7 @@ if st.button("Calculate"):
         died = random.randint(1, 10)
         result -= died
         st.warning(f"{died} of your result died🕊️🕊️")
-        play_sfx(die, autoplay=True)
+        play_sfx(die)
 
     if random.random() < 0.15 * mult:
         unlock("Tax Victim")
@@ -96,15 +141,14 @@ if st.button("Calculate"):
         result = 0
         st.snow()
         st.warning("everything was sucked into the void")
-        play_sfx(blackhole, autoplay=True)
+        play_sfx(blackhole)
 
     if random.random() < 0.10 * mult:
         unlock("JAACKPOOOOOOT!!!!!")
         result *= 999
         st.balloons()
         st.warning("JACKPOOOOT!!! YOUR RESULT JUST GOT 999x BIGGER!")
-        play_sfx(jackpot, autoplay=True)
-    st.success(f"Result: {result}")
+        play_sfx(jackpot)
 
     if random.random() < 0.10 * mult:
         unlock("Cloned")
@@ -145,6 +189,8 @@ if st.button("Calculate"):
         unlock("")
         result = ("November 26")
         st.warning("YOOO!!! WHAT A BIG SURPRISE, YOU CELEBRATED MY BIRTHDAY!!!")
+
+    st.success(f"Result: {result}")
         
 with st.sidebar:
     st.header("🏆 Achievements")
