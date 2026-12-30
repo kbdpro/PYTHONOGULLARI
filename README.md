@@ -1,5 +1,7 @@
 **Megacalc**
 
+![MegaCalc](screenshot.png)
+
 A chatotic calculator built with python and streamlit.
 
 **Live demo** (24/7 on Hack Club Nest): https://megacalc.kbdpro.hackclub.app
